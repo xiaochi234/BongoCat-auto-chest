@@ -12,10 +12,11 @@ venv/
 bot.log
 debug/
 
-# 游戏模板素材（自行截取，不入库）
-templates/*.png
-templates/*.jpg
-templates/*.jpeg
+# 打包产物
+build/
+dist/
+release/
+*.spec
 
 # 本地测试脚本
 _sim_test.py

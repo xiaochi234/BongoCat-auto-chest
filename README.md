@@ -13,6 +13,14 @@ Windows 下的 [Bongo Cat](https://store.steampowered.com/app/3419430/Bongo_Cat/
 
 ## 快速开始
 
+### 方式一：免安装 exe（普通用户）
+
+1. 在 Releases 下载 `BongoCat-auto-chest-windows.zip`，解压到一个**纯英文路径**的文件夹（不要只单独抽出 exe，模板图和配置要和 exe 放在同一文件夹）。
+2. 打开 Bongo Cat，双击 `BongoCatAutoChest.exe`。
+3. 运行中按 `Esc` 退出；`config.json`、`templates/` 与 exe 同目录，可自行修改。
+
+### 方式二：从源码运行
+
 环境：Windows 10/11，Python 3.10+。
 
 ```powershell
@@ -21,16 +29,16 @@ cd BongoCat-auto-chest
 python -m pip install -r requirements.txt
 ```
 
-### 1. 准备宝箱模板图
+仓库已内置两张模板图 `templates/chest.png`（普通宝箱）和 `templates/emote_chest.png`（表情宝箱），通常可直接使用。如果你的显示器分辨率/缩放与内置模板不一致导致识别不到，再按下面步骤重新截取。
+
+### 准备/替换宝箱模板图
 
 1. 打开 Bongo Cat，等宝箱出现在猫咪旁边。
 2. 运行 `python grab_screen.py`，回车后 5 秒自动保存全屏截图到 `templates/`。
 3. 用画图裁出宝箱本体（背景尽量干净、大小与游戏内一致），另存为 `templates/chest.png`。
-4. 有其他种类宝箱（如表情宝箱）时，同样裁一张放入 `templates/`，例如 `emote_chest.png`。
+4. 有其他种类宝箱时，同样裁一张放入 `templates/`，例如 `emote_chest.png`。
 
-> 模板图片需自行截取，本仓库不提供游戏素材。
-
-### 2. 启动
+### 启动（源码）
 
 ```powershell
 python bongo_bot.py
@@ -66,9 +74,19 @@ BangoCat/
 ├─ list_windows.py     # 列出可见窗口进程名/标题（排查窗口定位用）
 ├─ config.json         # 运行配置
 ├─ requirements.txt    # 依赖清单
-├─ templates/          # 宝箱模板图片（自行截取，不入库）
+├─ templates/          # 宝箱模板图片（已内置两张）
 └─ bot.log             # 运行日志（自动生成，不入库）
 ```
+
+## 从源码打包 exe
+
+```powershell
+python -m pip install pyinstaller
+python -m PyInstaller --noconfirm --clean --name BongoCatAutoChest --console `
+  --add-data "templates;templates" --add-data "config.json;." bongo_bot.py
+```
+
+产物在 `dist/BongoCatAutoChest/`，整个文件夹打包成 zip 分发即可。
 
 ## 常见问题
 

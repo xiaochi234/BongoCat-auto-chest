@@ -5,6 +5,7 @@ import ctypes.wintypes as wt
 import json
 import logging
 import os
+import shutil
 import sys
 import time
 
@@ -12,9 +13,23 @@ import cv2
 import numpy as np
 from PIL import ImageGrab
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, "frozen", False):
+    BASE_DIR = os.path.dirname(sys.executable)
+    BUNDLE_DIR = getattr(sys, "_MEIPASS", BASE_DIR)
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    BUNDLE_DIR = BASE_DIR
+
 user32 = ctypes.windll.user32
 kernel32 = ctypes.windll.kernel32
+
+
+def resource_path(rel):
+    local = os.path.join(BASE_DIR, rel)
+    if os.path.exists(local):
+        return local
+    bundled = os.path.join(BUNDLE_DIR, rel)
+    return bundled if os.path.exists(bundled) else local
 
 
 class RECT(ctypes.Structure):
@@ -33,7 +48,12 @@ def apply_dpi_awareness():
 
 
 def load_config():
-    with open(os.path.join(BASE_DIR, "config.json"), encoding="utf-8") as f:
+    local = os.path.join(BASE_DIR, "config.json")
+    if not os.path.exists(local):
+        bundled = os.path.join(BUNDLE_DIR, "config.json")
+        if os.path.exists(bundled):
+            shutil.copyfile(bundled, local)
+    with open(local, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -47,10 +67,6 @@ def setup_logging(cfg):
         force=True,
     )
     return logging.getLogger("bongo")
-
-
-def abs_path(rel):
-    return rel if os.path.isabs(rel) else os.path.join(BASE_DIR, rel)
 
 
 def get_process_name(pid):
@@ -156,7 +172,9 @@ def main():
     cfg = load_config()
     log = setup_logging(cfg)
 
-    templates = load_templates(abs_path(cfg["template_dir"]))
+    templates = load_templates(resource_path(cfg["template_dir"]))
+    if not templates and BUNDLE_DIR != BASE_DIR:
+        templates = load_templates(os.path.join(BUNDLE_DIR, cfg["template_dir"]))
     if not templates:
         log.warning("templates 目录下没有模板图，请先按 README 截取宝箱图片")
 
