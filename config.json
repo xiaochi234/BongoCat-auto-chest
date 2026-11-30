@@ -1,0 +1,21 @@
+{
+  "cooldown_seconds": 1800,
+  "scan_interval_seconds": 5,
+  "match_threshold": 0.82,
+  "template_dir": "templates",
+  "window_process_name": "BongoCat.exe",
+  "fallback_fullscreen": true,
+  "click": {
+    "button": "left",
+    "duration_ms": 80
+  },
+  "keep_awake": {
+    "enabled": true,
+    "interval_seconds": 60,
+    "mouse_nudge_px": 1,
+    "nudge_mouse": true
+  },
+  "verify_after_click_seconds": 1.5,
+  "dedupe_px": 25,
+  "log_file": "bot.log"
+}

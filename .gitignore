@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+
+# 运行产物
+bot.log
+debug/
+
+# 游戏模板素材（自行截取，不入库）
+templates/*.png
+templates/*.jpg
+templates/*.jpeg
+
+# 本地测试脚本
+_sim_test.py
