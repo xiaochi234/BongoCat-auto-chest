@@ -36,6 +36,16 @@ class RECT(ctypes.Structure):
     _fields_ = [("left", wt.LONG), ("top", wt.LONG), ("right", wt.LONG), ("bottom", wt.LONG)]
 
 
+class MOUSEINPUT(ctypes.Structure):
+    _fields_ = [("dx", wt.LONG), ("dy", wt.LONG), ("mouseData", wt.DWORD),
+                 ("dwFlags", wt.DWORD), ("time", wt.DWORD),
+                 ("dwExtraInfo", ctypes.POINTER(ctypes.c_ulong))]
+
+
+class INPUT(ctypes.Structure):
+    _fields_ = [("type", wt.DWORD), ("mi", MOUSEINPUT)]
+
+
 def apply_dpi_awareness():
     for api in (lambda: ctypes.windll.shcore.SetProcessDpiAwarenessContext(-4),
                 lambda: ctypes.windll.shcore.SetProcessDpiAwareness(2),
@@ -139,11 +149,18 @@ def match_best(gray, tpl):
 
 
 def click(x, y, duration_ms=80):
+    logger = logging.getLogger("bongo")
     user32.SetCursorPos(x, y)
     time.sleep(0.03)
-    user32.mouse_event(0x0002, 0, 0, 0, 0)  # LEFTDOWN
+    pt = wt.POINT()
+    user32.GetCursorPos(ctypes.byref(pt))
+    if pt.x != x or pt.y != y:
+        logger.warning("指针回读 (%d,%d) 与目标 (%d,%d) 不一致", pt.x, pt.y, x, y)
+    down = INPUT(0, MOUSEINPUT(0, 0, 0, 0x0002, 0, None))
+    up = INPUT(0, MOUSEINPUT(0, 0, 0, 0x0004, 0, None))
+    user32.SendInput(1, ctypes.byref(down), ctypes.sizeof(INPUT))
     time.sleep(duration_ms / 1000)
-    user32.mouse_event(0x0004, 0, 0, 0, 0)  # LEFTUP
+    user32.SendInput(1, ctypes.byref(up), ctypes.sizeof(INPUT))
 
 
 def nudge_mouse(px):
@@ -196,6 +213,12 @@ def main():
 
     log.info("=" * 50)
     log.info("Bongo Cat 宝箱自动点击已启动，按 Esc 退出")
+    try:
+        scale = ctypes.windll.shcore.GetScaleFactorForDevice(0)
+    except Exception:
+        scale = 100
+    log.info("屏幕 %dx%d，缩放 %d%%",
+             user32.GetSystemMetrics(0), user32.GetSystemMetrics(1), scale)
     log.info("冷却时长 %s 秒，扫描间隔 %s 秒，匹配阈值 %.2f，模板数 %d",
              cooldown, scan_interval, threshold, len(templates))
 
@@ -243,6 +266,7 @@ def main():
                 if gray.shape[0] < th or gray.shape[1] < tw:
                     continue
                 val, cx, cy = match_best(gray, tpl)
+                cy -= th // 5
                 (candidates if val >= threshold else weak).append((val, name, cx, cy))
 
             candidates.sort(key=lambda c: c[0], reverse=True)
